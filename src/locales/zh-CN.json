@@ -236,6 +236,14 @@
     "content": "清除背景",
     "defaultMessage": "Clear background"
   },
+  "diary.chatBackground.goPurchase": {
+    "defaultMessage": "Get membership",
+    "content": "开通会员"
+  },
+  "diary.chatBackground.memberOnly": {
+    "defaultMessage": "Chat background is a membership feature. Get membership to set a chat background.",
+    "content": "聊天背景是会员专属功能，开通会员后可为日记本设置聊天背景。"
+  },
   "diary.chatBackground.selectFromAlbum": {
     "content": "从相册中选择",
     "defaultMessage": "Choose from album"
@@ -816,6 +824,10 @@
     "content": "AI 设置",
     "defaultMessage": "AI settings"
   },
+  "settings.analytics": {
+    "defaultMessage": "Anonymous usage analytics",
+    "content": "匿名使用统计"
+  },
   "settings.authentication": {
     "defaultMessage": "Authentication",
     "content": "身份验证"
@@ -1024,13 +1036,29 @@
     "defaultMessage": "Membership information is temporarily unavailable. Try again later.",
     "content": "暂时无法加载会员信息，请稍后重试。"
   },
+  "settings.membership.feature.authentication": {
+    "defaultMessage": "Authentication",
+    "content": "身份验证"
+  },
+  "settings.membership.feature.authenticationDesc": {
+    "defaultMessage": "Lock the app with biometrics or device passcode.",
+    "content": "使用生物识别或设备密码锁定应用"
+  },
   "settings.membership.feature.chatBackground": {
     "content": "聊天背景",
     "defaultMessage": "Chat background"
   },
   "settings.membership.feature.chatBackgroundDesc": {
-    "defaultMessage": "Set a chat background.",
-    "content": "设置聊天背景"
+    "defaultMessage": "Set a custom chat background for each notebook.",
+    "content": "为每本日记本设置专属聊天背景"
+  },
+  "settings.membership.feature.messageColor": {
+    "defaultMessage": "Message color",
+    "content": "消息颜色"
+  },
+  "settings.membership.feature.messageColorDesc": {
+    "defaultMessage": "Customize bubble colors and gradients for yourself and identities.",
+    "content": "自定义个人与身份的消息气泡颜色和渐变"
   },
   "settings.membership.feature.timeMachine": {
     "defaultMessage": "Time machine",
@@ -1073,8 +1101,8 @@
     "defaultMessage": "Enter order ID"
   },
   "settings.membership.mbdRedeemStep": {
-    "defaultMessage": "Enter order ID to redeem.",
-    "content": "输入订单号兑换"
+    "defaultMessage": "Paste the order ID from your payment record to activate lifetime membership.",
+    "content": "粘贴面包多付款成功后的订单号，立即激活终身会员。"
   },
   "settings.membership.memberId": {
     "defaultMessage": "Account ID",
@@ -1097,12 +1125,36 @@
     "content": "购买"
   },
   "settings.membership.purchaseDesc": {
-    "defaultMessage": "One-time, lifetime access.",
-    "content": "一次购买，永久使用"
+    "defaultMessage": "One-time purchase, lifetime access. Includes future appearance and local features.",
+    "content": "一次买断，终身有效；含后续新增外观与本地高级功能"
+  },
+  "settings.membership.purchaseGuideStep1": {
+    "defaultMessage": "Tap below to complete your one-time payment on MBD.",
+    "content": "点击下方「面包多购买」前往付款"
+  },
+  "settings.membership.purchaseGuideStep2": {
+    "defaultMessage": "Copy the order ID from the MBD payment confirmation page.",
+    "content": "付款成功后，复制面包多订单号"
+  },
+  "settings.membership.purchaseGuideStep3": {
+    "defaultMessage": "Return here, open Redeem MBD, and paste the order ID to activate.",
+    "content": "返回此页点击「面包多兑换」，粘贴订单号即可激活"
+  },
+  "settings.membership.purchaseGuideTitle": {
+    "defaultMessage": "How to activate",
+    "content": "3 步完成激活"
   },
   "settings.membership.purchaseMbd": {
     "content": "面包多购买",
     "defaultMessage": "Purchase on MBD"
+  },
+  "settings.membership.purchasePriceCycle": {
+    "defaultMessage": "One-time, lifetime",
+    "content": "一次买断 · 终身有效"
+  },
+  "settings.membership.purchasePriceDesc": {
+    "defaultMessage": "Includes all current and future appearance and local features.",
+    "content": "含全部现有及后续新增外观与本地高级功能"
   },
   "settings.membership.redeemMbd": {
     "defaultMessage": "Redeem",
@@ -1467,5 +1519,53 @@
   "theme.light": {
     "content": "浅色",
     "defaultMessage": "Light"
+  },
+  "updates.apkPromptDescription": {
+    "content": "当前版本为 {0}。将在系统浏览器中打开新版安装包下载链接。",
+    "defaultMessage": "Current version: {0}. Opens the new APK download link in your browser."
+  },
+  "updates.apkPromptDescriptionFallback": {
+    "content": "将在系统浏览器中打开新版安装包下载链接。",
+    "defaultMessage": "Opens the new APK download link in your browser."
+  },
+  "updates.automatic": {
+    "content": "自动检查更新",
+    "defaultMessage": "Automatically check for updates"
+  },
+  "updates.available": {
+    "content": "发现新版 {0}",
+    "defaultMessage": "New version {0}"
+  },
+  "updates.checkFailed": {
+    "content": "检查更新失败。{0}",
+    "defaultMessage": "Could not check for updates. {0}"
+  },
+  "updates.checking": {
+    "content": "正在检查更新…",
+    "defaultMessage": "Checking for updates..."
+  },
+  "updates.checkNow": {
+    "content": "检查更新",
+    "defaultMessage": "Check for updates"
+  },
+  "updates.disabled": {
+    "content": "当前应用没有可用的更新源。请安装已签名的正式版以获取更新。",
+    "defaultMessage": "This copy of the app has no active update source. Install the signed release to receive updates."
+  },
+  "updates.downloadApk": {
+    "content": "前往下载",
+    "defaultMessage": "Download APK"
+  },
+  "updates.ignoreVersion": {
+    "content": "忽略此版本",
+    "defaultMessage": "Ignore this version"
+  },
+  "updates.invalidManifest": {
+    "content": "更新清单无效。",
+    "defaultMessage": "Invalid update manifest."
+  },
+  "updates.notAvailable": {
+    "content": "当前已是最新版本。",
+    "defaultMessage": "Already on the latest version."
   }
 }

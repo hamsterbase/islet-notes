@@ -12,6 +12,7 @@ import { deriveRecoveryKeyHash } from '@/base/just-vibes/attachment-encryption';
 import type { EditableUploadConfig } from '@/base/just-vibes/file-asset-object-store';
 import { IFileAssetService } from '@/services/fileAsset/common/fileAssetService';
 import { IHostService } from '@/services/native/common/hostService';
+import { ITrackService } from '@/services/track/common/trackService';
 import { Check, Copy } from 'lucide-react';
 import React, { useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
@@ -26,6 +27,7 @@ interface SetupRouteState {
 export function StartupSetupKeyInitPage() {
   const fileAssetService = useService(IFileAssetService);
   const hostService = useService(IHostService);
+  const trackService = useService(ITrackService);
   const showLoadingToast = useLoadingToast();
   const showSuccessToast = useSuccessToast();
   const location = useLocation();
@@ -64,6 +66,10 @@ export function StartupSetupKeyInitPage() {
         ...uploadConfig,
         recoveryKey,
         recoveryKeyHash,
+      });
+      trackService.trackEvent('sync_setup_complete', {
+        provider: channel,
+        setup_mode: 'auto',
       });
       reloadAppRoot();
     } finally {

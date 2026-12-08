@@ -1,4 +1,5 @@
 import { AppLockScreen } from '@/mobile/components/AppLockScreen';
+import { AppUpdateDialog } from '@/mobile/components/AppUpdateDialog';
 import { OverlayHost } from '@/mobile/overlay/OverlayHost';
 import { routes } from '@/mobile/route';
 import { useAttachmentUploadCommitter } from '@/mobile/hooks/useAttachmentUploadCommitter';
@@ -19,8 +20,6 @@ export function App() {
 
   return (
     <Router>
-      <OverlayHost />
-      <AppLockScreen />
       <Suspense fallback={null}>
         <Routes>
           <Route element={<ContentNavigation />}>
@@ -36,6 +35,9 @@ export function App() {
           </Route>
         </Routes>
       </Suspense>
+      <OverlayHost />
+      <AppUpdateDialog />
+      <AppLockScreen />
     </Router>
   );
 }

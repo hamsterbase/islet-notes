@@ -16,6 +16,7 @@ import { localize } from '@/nls';
 import { IDiaryService } from '@/services/diary/common/diaryService';
 import { IFileAssetService } from '@/services/fileAsset/common/fileAssetService';
 import { INavigationService } from '@/services/navigationService/common/navigationService';
+import { bucketAnalyticsCount, ITrackService } from '@/services/track/common/trackService';
 import React, { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
 
@@ -37,6 +38,7 @@ export function SettingsImportMinimalDiaryResultPage() {
   const diaryService = useService(IDiaryService);
   const fileAssetService = useService(IFileAssetService);
   const navigationService = useService(INavigationService);
+  const trackService = useService(ITrackService);
   const showSuccessToast = useSuccessToast();
   const showTopTips = useTopTips();
   const location = useLocation();
@@ -68,12 +70,22 @@ export function SettingsImportMinimalDiaryResultPage() {
         });
         setImportProgress(importResult);
         setDone(true);
+        trackService.trackEvent('import_result', {
+          source: 'minimal_diary',
+          result: 'success',
+          text_bucket: bucketAnalyticsCount(importResult.textImported),
+          asset_bucket: bucketAnalyticsCount(importResult.assetImported),
+        });
         showSuccessToast({
           message: localize('settings.import.result.success', 'Import complete'),
           testId: MinimalDiaryImport.successToast,
         });
       } catch (event) {
         setParsing(false);
+        trackService.trackEvent('import_result', {
+          source: 'minimal_diary',
+          result: 'failed',
+        });
         showTopTips({
           message: event instanceof Error ? event.message : String(event),
           testId: MinimalDiaryImport.error,
@@ -84,7 +96,15 @@ export function SettingsImportMinimalDiaryResultPage() {
     };
 
     void run();
-  }, [diaryService, file, fileAssetService, notebookId, showSuccessToast, showTopTips]);
+  }, [
+    diaryService,
+    file,
+    fileAssetService,
+    notebookId,
+    showSuccessToast,
+    showTopTips,
+    trackService,
+  ]);
 
   const total = importProgress.total;
   const completed = importProgress.completed;

@@ -1,4 +1,5 @@
 import { AppLockService, IAppLockService } from '@/services/appLock/common/appLockService';
+import { AppUpdateService, IAppUpdateService } from '@/services/appUpdate/common/appUpdateService';
 import { IDiaryService } from '@/services/diary/common/diaryService';
 import { WorkbenchDiaryService } from '@/services/diary/browser/workbenchDiaryService';
 import { E2eDriverService, IE2eDriverService } from '@/services/e2e/common/e2eDriverService';
@@ -69,6 +70,7 @@ export async function initServices(): Promise<InitServicesResult> {
     new SyncDescriptor(FileAssetService, [initialSyncConfig]),
   );
   serviceCollection.set(IAppLockService, new SyncDescriptor(AppLockService));
+  serviceCollection.set(IAppUpdateService, new SyncDescriptor(AppUpdateService));
   serviceCollection.set(IE2eDriverService, new SyncDescriptor(E2eDriverService));
 
   const instantiationService = new InstantiationService(serviceCollection, true);
@@ -79,12 +81,18 @@ export async function initServices(): Promise<InitServicesResult> {
       speechRecognitionService: accessor.get(ISpeechRecognitionService),
       trackService: accessor.get(ITrackService),
       membershipService: accessor.get(IMembershipService),
+      appUpdateService: accessor.get(IAppUpdateService),
       hostService: accessor.get(IHostService),
       e2eDriverService: accessor.get(IE2eDriverService),
     };
   });
 
   services.trackService.start();
+  await services.appUpdateService.start();
+  services.trackService.trackEvent('app_open', {
+    has_sync: Boolean(initialSyncConfig),
+    ...(initialSyncConfig ? { sync_provider: initialSyncConfig.provider } : {}),
+  });
 
   const storageScopeKey = await getAppStorageScopeKey(mode, initialSyncConfig ?? undefined);
   await services.fileAssetService.start(storageScopeKey);

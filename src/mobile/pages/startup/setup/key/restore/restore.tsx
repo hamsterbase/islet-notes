@@ -18,6 +18,7 @@ import {
 import { IFileAssetService } from '@/services/fileAsset/common/fileAssetService';
 import { IHostService } from '@/services/native/common/hostService';
 import { getAppStorageScopeKey } from '@/services/preferences/common/appPreferences';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
 
@@ -32,6 +33,7 @@ export function StartupSetupKeyRestorePage() {
   const fileAssetService = useService(IFileAssetService);
   const diaryService = useService(IDiaryService);
   const hostService = useService(IHostService);
+  const trackService = useService(ITrackService);
   const showLoadingToast = useLoadingToast();
   const showTopTips = useTopTips();
   const location = useLocation();
@@ -75,6 +77,7 @@ export function StartupSetupKeyRestorePage() {
       },
     );
     if (!verified.ok || !verified.snapshot) {
+      trackService.trackEvent('sync_restore_failed', { provider: channel });
       showTopTips({
         message: localize(
           'settings.sync.importFailed',
@@ -98,6 +101,10 @@ export function StartupSetupKeyRestorePage() {
         await diaryService.initializeStorageScopeFromSnapshot(scopeId, verified.snapshot);
       }
     }
+    trackService.trackEvent('sync_setup_complete', {
+      provider: channel,
+      setup_mode: 'import',
+    });
     reloadAppRoot();
   };
 

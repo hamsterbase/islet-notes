@@ -22,7 +22,12 @@ export function DiaryChatSettingsPage() {
   const navigationService = useService(INavigationService);
   const showDialog = useDialog();
   const [isDeleting, setIsDeleting] = useState(false);
-  const { status: membershipStatus } = useMembershipStatus();
+  const {
+    status: membershipStatus,
+    data: resolvedMembershipStatus,
+    isLoading: membershipLoading,
+  } = useMembershipStatus();
+  const membershipStatusPending = membershipLoading || !resolvedMembershipStatus;
   const notebook = notebookId ? getNotebookById(model, notebookId) : undefined;
   const coverCandidate = notebook?.avatarAttachmentId
     ? getAttachmentById(model, notebook.avatarAttachmentId)
@@ -54,6 +59,13 @@ export function DiaryChatSettingsPage() {
     navigationService.navigate({ path: '/', replace: true });
   };
 
+  // 非会员也展示聊天背景入口，附带轻量会员标识；会员状态加载期间不展示角标避免已购会员闪烁。
+  const chatBackgroundRight = backgroundUrl
+    ? ({ type: 'image', url: backgroundUrl } as const)
+    : !membershipStatusPending && !membershipStatus.active
+      ? ({ type: 'value', text: localize('settings.membership', 'Membership') } as const)
+      : undefined;
+
   return (
     <div className={styles.Page.GroupedRoot} data-test-id={DiarySettings.page}>
       <PageHeader title={localize('diary.settings', 'Notebook settings')} showBack />
@@ -79,9 +91,8 @@ export function DiaryChatSettingsPage() {
               onClick: () => void coverPicker.pick(),
             },
             {
-              hide: !membershipStatus.active,
               label: localize('diary.chatBackground', 'Chat background'),
-              right: backgroundUrl ? { type: 'image', url: backgroundUrl } : undefined,
+              right: chatBackgroundRight,
               testId: DiarySettings.chatBackground,
               onClick: () =>
                 navigationService.navigate({ path: `/diary/${notebookId}/chat-background` }),

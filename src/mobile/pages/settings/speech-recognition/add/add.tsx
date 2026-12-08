@@ -12,6 +12,7 @@ import { styles } from '@/mobile/styles/ui';
 import { localize } from '@/nls';
 import { SpeechRecognitionConfigPreference } from '@/services/speechRecognition/common/speechRecognitionConfig';
 import { ISpeechRecognitionService } from '@/services/speechRecognition/common/speechRecognitionService';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -26,6 +27,7 @@ export function SettingsSpeechRecognitionAddPage() {
   const navigate = useNavigate();
   const [, setSpeechRecognitionConfig] = usePreference(SpeechRecognitionConfigPreference);
   const speechRecognitionService = useService(ISpeechRecognitionService);
+  const trackService = useService(ITrackService);
   const showLoadingToast = useLoadingToast();
   const showSuccessToast = useSuccessToast();
   const showTopTips = useTopTips();
@@ -88,9 +90,17 @@ export function SettingsSpeechRecognitionAddPage() {
         secretKey: config.secretKey.trim(),
         autoTranscribe: form.values.autoTranscribe,
       });
+      trackService.trackEvent('speech_recognition_setup', {
+        provider: 'baidu',
+        result: 'success',
+      });
       showSuccessToast({ message: localize('settings.speechRecognition.saved', 'Saved') });
       navigate('/settings/speech-recognition', { replace: true });
     } catch (error) {
+      trackService.trackEvent('speech_recognition_setup', {
+        provider: 'baidu',
+        result: 'failed',
+      });
       showTopTips({
         message:
           error instanceof Error

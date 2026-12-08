@@ -30,6 +30,27 @@ export const PageTransitionPreference = definePreference({
   defaultValue: !globalThis.__ISLET_ANDROID_ENVIRONMENT__?.isInstalledByZhuoyi(),
 });
 
+export const AnalyticsEnabledPreference = definePreference({
+  channel: 'host',
+  key: 'analytics-enabled',
+  schema: z.boolean(),
+  defaultValue: true,
+});
+
+export const AutomaticUpdateChecksPreference = definePreference({
+  channel: 'host',
+  key: 'automatic-update-checks',
+  schema: z.boolean(),
+  defaultValue: true,
+});
+
+export const IgnoredUpdateVersionPreference = definePreference({
+  channel: 'host',
+  key: 'ignored-update-version',
+  schema: z.string().optional(),
+  defaultValue: undefined,
+});
+
 export type AppStorageMode = 'persistent' | 'memory';
 
 export const SyncConfigSchema = z.discriminatedUnion('provider', [

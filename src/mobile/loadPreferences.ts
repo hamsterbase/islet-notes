@@ -3,7 +3,10 @@ import { IdentityConfigPreference } from '@/services/diary/common/identityConfig
 import { MembershipPurchasedCachePreference } from '@/services/membership/common/membershipService';
 import type { IHostService } from '@/services/native/common/hostService';
 import {
+  AnalyticsEnabledPreference,
+  AutomaticUpdateChecksPreference,
   CalendarDisplayOrderPreference,
+  IgnoredUpdateVersionPreference,
   MessageLinkDetectionPreference,
   PageTransitionPreference,
   SyncConfigPreference,
@@ -17,6 +20,9 @@ const hostPreferences = [
   CalendarDisplayOrderPreference,
   MessageLinkDetectionPreference,
   PageTransitionPreference,
+  AnalyticsEnabledPreference,
+  AutomaticUpdateChecksPreference,
+  IgnoredUpdateVersionPreference,
   SpeechRecognitionConfigPreference,
   MembershipPurchasedCachePreference,
 ] as const;

@@ -6,6 +6,7 @@ import { styles } from '@/mobile/styles/ui';
 import { DiarySearch } from '@/mobile/test.id';
 import { localize } from '@/nls';
 import { INavigationService } from '@/services/navigationService/common/navigationService';
+import { ITrackService } from '@/services/track/common/trackService';
 import React from 'react';
 import { Navigate, useParams } from 'react-router';
 
@@ -13,6 +14,7 @@ export function DiaryChatSearchPage() {
   const { notebookId } = useParams();
   const model = useDiaryModel();
   const navigationService = useService(INavigationService);
+  const trackService = useService(ITrackService);
   const notebook = notebookId ? getNotebookById(model, notebookId) : undefined;
 
   if (!notebook || !notebookId) return <Navigate to='/diaries' replace />;
@@ -32,9 +34,10 @@ export function DiaryChatSearchPage() {
             type='button'
             className={styles.DiarySearchPage.Option}
             data-test-id={DiarySearch.byDate}
-            onClick={() =>
-              navigationService.navigate({ path: `/calendar?notebookId=${notebookId}` })
-            }
+            onClick={() => {
+              trackService.trackEvent('diary_search_click', { search_type: 'date' });
+              navigationService.navigate({ path: `/calendar?notebookId=${notebookId}` });
+            }}
           >
             {localize('diary.search.byDate', 'Date')}
           </button>
@@ -45,7 +48,10 @@ export function DiaryChatSearchPage() {
             type='button'
             className={styles.DiarySearchPage.Option}
             data-test-id={DiarySearch.byMedia}
-            onClick={() => navigationService.navigate({ path: `/diary/${notebookId}/media` })}
+            onClick={() => {
+              trackService.trackEvent('diary_search_click', { search_type: 'media' });
+              navigationService.navigate({ path: `/diary/${notebookId}/media` });
+            }}
           >
             {localize('diary.media', 'Images and videos')}
           </button>

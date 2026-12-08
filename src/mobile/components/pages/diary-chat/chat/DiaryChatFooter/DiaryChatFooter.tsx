@@ -15,6 +15,7 @@ import { useIdentityPicker } from '@/mobile/overlay/identityPicker/useIdentityPi
 import { useSuccessToast } from '@/mobile/overlay/successToast/useSuccessToast';
 import { localize } from '@/nls';
 import { IDiaryService } from '@/services/diary/common/diaryService';
+import { buildMembershipPath } from '@/services/membership/common/membershipSource';
 import { INavigationService } from '@/services/navigationService/common/navigationService';
 import { IdentityConfigPreference } from '@/services/diary/common/identityConfig';
 import { IFileAssetService } from '@/services/fileAsset/common/fileAssetService';
@@ -95,6 +96,12 @@ export const DiaryChatFooter = forwardRef<HTMLElement, DiaryChatFooterProps>(
         replyToEntryId,
       });
       const now = Date.now();
+      trackService.trackEvent('diary_entry_send', {
+        type: 'text',
+        with_identity: Boolean(selectedIdentity),
+        with_reply: Boolean(replyToEntryId),
+        time_machine: resolveTimeMachineBucket(timeMachineAt, now),
+      });
       if (timeMachineAt !== undefined && timeMachineAt < now) {
         onPastEntrySent?.(entryId);
       }
@@ -114,6 +121,7 @@ export const DiaryChatFooter = forwardRef<HTMLElement, DiaryChatFooterProps>(
       if (membershipStatusPending) return;
       setPlusOpen(false);
       if (!membershipStatus.active) {
+        trackService.trackEvent('paywall_trigger', { source: 'time_machine' });
         showDialog({
           title: localize('diary.timeMachine', 'Time machine'),
           message: localize(
@@ -125,7 +133,8 @@ export const DiaryChatFooter = forwardRef<HTMLElement, DiaryChatFooterProps>(
           rootTestId: DiaryChat.timeMachineVipDialog,
           confirmTestId: DiaryChat.timeMachineVipConfirm,
           cancelTestId: DiaryChat.timeMachineVipCancel,
-          onConfirm: () => navigationService.navigate({ path: '/settings/membership' }),
+          onConfirm: () =>
+            navigationService.navigate({ path: buildMembershipPath('time_machine') }),
         });
         return;
       }
@@ -183,6 +192,12 @@ export const DiaryChatFooter = forwardRef<HTMLElement, DiaryChatFooterProps>(
           duration: Math.round(result.duration * 10) / 10,
           identityId: selectedIdentity?.id,
           displayAt: timeMachineAt,
+        });
+        trackService.trackEvent('diary_entry_send', {
+          type: 'audio',
+          with_identity: Boolean(selectedIdentity),
+          with_reply: false,
+          time_machine: resolveTimeMachineBucket(timeMachineAt, Date.now()),
         });
       } catch (event) {
         showVoiceError(event instanceof Error ? event.message : String(event));
@@ -263,3 +278,11 @@ export const DiaryChatFooter = forwardRef<HTMLElement, DiaryChatFooterProps>(
     );
   },
 );
+
+function resolveTimeMachineBucket(
+  timeMachineAt: number | undefined,
+  now: number,
+): 'none' | 'past' | 'future' {
+  if (timeMachineAt === undefined) return 'none';
+  return timeMachineAt > now ? 'future' : 'past';
+}

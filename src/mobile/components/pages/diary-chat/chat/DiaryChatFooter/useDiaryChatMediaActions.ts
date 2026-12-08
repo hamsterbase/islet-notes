@@ -6,6 +6,7 @@ import {
   IHostService,
   type HostVideoPick,
 } from '@/services/native/common/hostService';
+import { ITrackService } from '@/services/track/common/trackService';
 import { useMemo } from 'react';
 
 /** 相册单次最多可选的媒体数量。 */
@@ -29,6 +30,7 @@ export function useDiaryChatMediaActions({
 }: UseDiaryChatMediaActionsOptions) {
   const fileAssetService = useService(IFileAssetService);
   const hostService = useService(IHostService);
+  const trackService = useService(ITrackService);
   const showVideoPreview = useVideoPreview();
   const videoSupported = useMemo(() => hostService.caniuse('videoUpload'), [hostService]);
 
@@ -46,6 +48,12 @@ export function useDiaryChatMediaActions({
       identityId,
       displayAt,
       capturedAt,
+    });
+    trackService.trackEvent('diary_entry_send', {
+      type: 'image',
+      with_identity: Boolean(identityId),
+      is_live_photo: Boolean(livePhotoOriginal),
+      time_machine: resolveTimeMachineBucket(displayAt, Date.now()),
     });
   };
 
@@ -154,6 +162,12 @@ export function useDiaryChatMediaActions({
         previewThumbnail: video.thumbnail,
         capturedAt: video.capturedAt,
       });
+      trackService.trackEvent('diary_entry_send', {
+        type: 'video',
+        with_identity: Boolean(identityId),
+        original_quality: originalQuality,
+        time_machine: resolveTimeMachineBucket(displayAt, Date.now()),
+      });
     } catch (event) {
       await hostService
         .cleanVideoRecord({ sourcePath: video.sourcePath, cacheScope: getVideoCacheScope() })
@@ -168,6 +182,14 @@ export function useDiaryChatMediaActions({
     pickFromAlbum,
     startRecordVideo,
   };
+}
+
+function resolveTimeMachineBucket(
+  displayAt: number | undefined,
+  now: number,
+): 'none' | 'past' | 'future' {
+  if (displayAt === undefined) return 'none';
+  return displayAt > now ? 'future' : 'past';
 }
 
 // 从封面 data URL 读取自然宽高，用于转码前未知尺寸时的占位比例。

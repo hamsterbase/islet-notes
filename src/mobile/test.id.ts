@@ -59,6 +59,9 @@ export const DiarySettings = {
   export: 'diary-settings.export',
   search: 'diary-settings.search',
   chatBackground: 'diary-settings.chat-background',
+  chatBackgroundVipDialog: 'diary-settings.chat-background-vip-dialog',
+  chatBackgroundVipConfirm: 'diary-settings.chat-background-vip-confirm',
+  chatBackgroundVipCancel: 'diary-settings.chat-background-vip-cancel',
   chatBackgroundPage: 'diary-settings.chat-background-page',
   chatBackgroundContent: 'diary-settings.chat-background-content',
   chatBackgroundSelectAlbum: 'diary-settings.chat-background-select-album',
@@ -214,8 +217,11 @@ export const Settings = {
   language: 'settings.language',
   display: 'settings.display',
   authentication: 'settings.authentication',
+  analytics: 'settings.analytics',
   theme: 'settings.theme',
   version: 'settings.version',
+  checkUpdates: 'settings.check-updates',
+  automaticUpdates: 'settings.automatic-updates',
   exitExperience: 'settings.exit-experience',
   seedExperienceData: 'settings.seed-experience-data',
   exitExperienceDialog: 'settings.exit-experience-dialog',
@@ -259,6 +265,8 @@ export const MembershipSettings = {
   status: 'membership-settings.status',
   featureChatBackground: 'membership-settings.feature-chat-background',
   featureTimeMachine: 'membership-settings.feature-time-machine',
+  featureMessageColor: 'membership-settings.feature-message-color',
+  featureAuthentication: 'membership-settings.feature-authentication',
   futureMessagesEntry: 'membership-settings.future-messages-entry',
   futureMessagesPage: 'membership-settings.future-messages-page',
   futureMessagesContent: 'membership-settings.future-messages-content',
@@ -483,4 +491,11 @@ export const CloudSync = {
   deleteConfirmAction: 'cloud-sync.delete-confirm-action',
   deleteAppLockDialog: 'cloud-sync.delete-app-lock-dialog',
   deleteAppLockConfirm: 'cloud-sync.delete-app-lock-confirm',
+} as const;
+
+export const AppUpdate = {
+  dialog: 'app-update.dialog',
+  dialogPanel: 'app-update.dialog-panel',
+  accept: 'app-update.accept',
+  ignore: 'app-update.ignore',
 } as const;

@@ -7,6 +7,7 @@ import {
   SpeechRecognitionConfigPreference,
   type SpeechRecognitionCredentials,
 } from '@/services/speechRecognition/common/speechRecognitionConfig';
+import { ITrackService } from '@/services/track/common/trackService';
 import { Emitter, Event } from 'vscf/base/common/event';
 import { createDecorator } from 'vscf/platform/instantiation/common';
 
@@ -39,6 +40,7 @@ export class SpeechRecognitionService implements ISpeechRecognitionService {
     @IHostService private readonly hostService: IHostService,
     @IFileAssetService private readonly fileAssetService: IFileAssetService,
     @IDiaryService private readonly diaryService: IDiaryService,
+    @ITrackService private readonly trackService: ITrackService,
   ) {
     this.baiduProvider = new BaiduSpeechRecognitionProvider(hostService);
   }
@@ -67,7 +69,15 @@ export class SpeechRecognitionService implements ISpeechRecognitionService {
       const blob = await this.loadAudio(attachment);
       const text = (await this.baiduProvider.transcribe(blob, credentials)).trim();
       if (text) this.diaryService.updateAttachmentEntryText(entryId, text);
+      this.trackService.trackEvent('speech_recognition_run', {
+        provider: 'baidu',
+        result: 'success',
+      });
     } catch {
+      this.trackService.trackEvent('speech_recognition_run', {
+        provider: 'baidu',
+        result: 'failed',
+      });
       // 识别失败保持原状,状态在 finally 清除,用户可长按重试。
     } finally {
       this.setTranscribing(entryId, false);

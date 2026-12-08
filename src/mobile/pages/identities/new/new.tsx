@@ -5,17 +5,20 @@ import { IdentityCreate } from '@/mobile/test.id';
 import { localize } from '@/nls';
 import { IDiaryService } from '@/services/diary/common/diaryService';
 import { INavigationService } from '@/services/navigationService/common/navigationService';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useState } from 'react';
 
 export function IdentitiesNewPage() {
   const diaryService = useService(IDiaryService);
   const navigationService = useService(INavigationService);
+  const trackService = useService(ITrackService);
   const [name, setName] = useState('');
   const canSave = name.trim().length > 0;
 
   const save = () => {
     if (!canSave) return;
     diaryService.addIdentity(name.trim());
+    trackService.trackEvent('identity_create');
     navigationService.navigate({ path: '/identities', replace: true });
   };
 

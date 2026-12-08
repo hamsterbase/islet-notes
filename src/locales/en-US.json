@@ -236,6 +236,14 @@
     "defaultMessage": "Clear background",
     "content": "Clear background"
   },
+  "diary.chatBackground.goPurchase": {
+    "defaultMessage": "Get membership",
+    "content": "Get membership"
+  },
+  "diary.chatBackground.memberOnly": {
+    "defaultMessage": "Chat background is a membership feature. Get membership to set a chat background.",
+    "content": "Chat background is a membership feature. Get membership to set a chat background."
+  },
   "diary.chatBackground.selectFromAlbum": {
     "defaultMessage": "Choose from album",
     "content": "Choose from album"
@@ -816,6 +824,10 @@
     "defaultMessage": "AI settings",
     "content": "AI settings"
   },
+  "settings.analytics": {
+    "defaultMessage": "Anonymous usage analytics",
+    "content": "Anonymous usage analytics"
+  },
   "settings.authentication": {
     "defaultMessage": "Authentication",
     "content": "Authentication"
@@ -1024,13 +1036,29 @@
     "defaultMessage": "Membership information is temporarily unavailable. Try again later.",
     "content": "Membership information is temporarily unavailable. Try again later."
   },
+  "settings.membership.feature.authentication": {
+    "defaultMessage": "Authentication",
+    "content": "Authentication"
+  },
+  "settings.membership.feature.authenticationDesc": {
+    "defaultMessage": "Lock the app with biometrics or device passcode.",
+    "content": "Lock the app with biometrics or device passcode."
+  },
   "settings.membership.feature.chatBackground": {
     "defaultMessage": "Chat background",
     "content": "Chat background"
   },
   "settings.membership.feature.chatBackgroundDesc": {
-    "defaultMessage": "Set a chat background.",
-    "content": "Set a chat background."
+    "defaultMessage": "Set a custom chat background for each notebook.",
+    "content": "Set a custom chat background for each notebook."
+  },
+  "settings.membership.feature.messageColor": {
+    "defaultMessage": "Message color",
+    "content": "Message color"
+  },
+  "settings.membership.feature.messageColorDesc": {
+    "defaultMessage": "Customize bubble colors and gradients for yourself and identities.",
+    "content": "Customize bubble colors and gradients for yourself and identities."
   },
   "settings.membership.feature.timeMachine": {
     "defaultMessage": "Time machine",
@@ -1073,8 +1101,8 @@
     "content": "Enter order ID"
   },
   "settings.membership.mbdRedeemStep": {
-    "defaultMessage": "Enter order ID to redeem.",
-    "content": "Enter order ID to redeem."
+    "defaultMessage": "Paste the order ID from your payment record to activate lifetime membership.",
+    "content": "Paste the order ID from your payment record to activate lifetime membership."
   },
   "settings.membership.memberId": {
     "defaultMessage": "Account ID",
@@ -1097,12 +1125,36 @@
     "content": "Purchase"
   },
   "settings.membership.purchaseDesc": {
-    "defaultMessage": "One-time, lifetime access.",
-    "content": "One-time, lifetime access."
+    "defaultMessage": "One-time purchase, lifetime access. Includes future appearance and local features.",
+    "content": "One-time purchase, lifetime access. Includes future appearance and local features."
+  },
+  "settings.membership.purchaseGuideStep1": {
+    "defaultMessage": "Tap below to complete your one-time payment on MBD.",
+    "content": "Tap below to complete your one-time payment on MBD."
+  },
+  "settings.membership.purchaseGuideStep2": {
+    "defaultMessage": "Copy the order ID from the MBD payment confirmation page.",
+    "content": "Copy the order ID from the MBD payment confirmation page."
+  },
+  "settings.membership.purchaseGuideStep3": {
+    "defaultMessage": "Return here, open Redeem MBD, and paste the order ID to activate.",
+    "content": "Return here, open Redeem MBD, and paste the order ID to activate."
+  },
+  "settings.membership.purchaseGuideTitle": {
+    "defaultMessage": "How to activate",
+    "content": "How to activate"
   },
   "settings.membership.purchaseMbd": {
     "defaultMessage": "Purchase on MBD",
     "content": "Purchase on MBD"
+  },
+  "settings.membership.purchasePriceCycle": {
+    "defaultMessage": "One-time, lifetime",
+    "content": "One-time, lifetime"
+  },
+  "settings.membership.purchasePriceDesc": {
+    "defaultMessage": "Includes all current and future appearance and local features.",
+    "content": "Includes all current and future appearance and local features."
   },
   "settings.membership.redeemMbd": {
     "defaultMessage": "Redeem",
@@ -1467,5 +1519,53 @@
   "theme.light": {
     "defaultMessage": "Light",
     "content": "Light"
+  },
+  "updates.apkPromptDescription": {
+    "defaultMessage": "Current version: {0}. Opens the new APK download link in your browser.",
+    "content": "Current version: {0}. Opens the new APK download link in your browser."
+  },
+  "updates.apkPromptDescriptionFallback": {
+    "defaultMessage": "Opens the new APK download link in your browser.",
+    "content": "Opens the new APK download link in your browser."
+  },
+  "updates.automatic": {
+    "defaultMessage": "Automatically check for updates",
+    "content": "Automatically check for updates"
+  },
+  "updates.available": {
+    "defaultMessage": "New version {0}",
+    "content": "New version {0}"
+  },
+  "updates.checkFailed": {
+    "defaultMessage": "Could not check for updates. {0}",
+    "content": "Could not check for updates. {0}"
+  },
+  "updates.checking": {
+    "defaultMessage": "Checking for updates...",
+    "content": "Checking for updates..."
+  },
+  "updates.checkNow": {
+    "defaultMessage": "Check for updates",
+    "content": "Check for updates"
+  },
+  "updates.disabled": {
+    "defaultMessage": "This copy of the app has no active update source. Install the signed release to receive updates.",
+    "content": "This copy of the app has no active update source. Install the signed release to receive updates."
+  },
+  "updates.downloadApk": {
+    "defaultMessage": "Download APK",
+    "content": "Download APK"
+  },
+  "updates.ignoreVersion": {
+    "defaultMessage": "Ignore this version",
+    "content": "Ignore this version"
+  },
+  "updates.invalidManifest": {
+    "defaultMessage": "Invalid update manifest.",
+    "content": "Invalid update manifest."
+  },
+  "updates.notAvailable": {
+    "defaultMessage": "Already on the latest version.",
+    "content": "Already on the latest version."
   }
 }

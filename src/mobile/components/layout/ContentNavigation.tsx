@@ -6,6 +6,7 @@ import {
   type NavigateTransition,
 } from '@/services/navigationService/common/navigationService';
 import { PageTransitionPreference } from '@/services/preferences/common/appPreferences';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { Outlet, useLocation, useNavigate } from 'react-router';
@@ -40,6 +41,11 @@ export function ContentNavigation() {
   const location = useLocation();
   const navigationService = useService(INavigationService);
   const hostService = useService(IHostService);
+  const trackService = useService(ITrackService);
+
+  useEffect(() => {
+    trackService.trackPageView(location.pathname);
+  }, [location.pathname, trackService]);
 
   useEffect(() => {
     const resolveTransition = (direction: NavigateTransition): NavigateTransition =>

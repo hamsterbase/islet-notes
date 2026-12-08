@@ -1,5 +1,6 @@
 import {
   HostFeature,
+  HostAppUpdateInfo,
   HostCleanVideoRecordOptions,
   HostAttachmentFileOptions,
   HostFilesystemMkdirOptions,
@@ -65,6 +66,7 @@ const BROWSER_PREFERENCE_STORAGE_PREFIX = 'CapacitorStorage.';
 export class BrowserHostService implements IHostService {
   readonly _serviceBrand: undefined;
   readonly isNative = false;
+  readonly isExtension: boolean = false;
   readonly platform = 'web' as const;
   readonly onBackButton = Event.None;
   readonly routerType: HostRouterType = 'browser';
@@ -97,6 +99,7 @@ export class BrowserHostService implements IHostService {
       case 'webDavHttpRequest':
       case 'attachmentFileCache':
       case 'deviceAuth':
+      case 'appUpdate':
         return false;
     }
   }
@@ -149,6 +152,12 @@ export class BrowserHostService implements IHostService {
   async requestDeviceAuth(_options: HostDeviceAuthOptions): Promise<boolean> {
     const injected = await this.testInjectionService?.get<boolean>('host.requestDeviceAuth');
     return injected ?? false;
+  }
+
+  async getAppUpdateInfo(): Promise<HostAppUpdateInfo> {
+    const injected =
+      await this.testInjectionService?.get<HostAppUpdateInfo>('host.getAppUpdateInfo');
+    return injected ?? { debug: false, version: '', canCheckUpdates: false };
   }
 
   async pickImageBlob(source: ImagePickSource): Promise<Blob | undefined> {

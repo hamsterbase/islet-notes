@@ -24,6 +24,7 @@ import type {
 } from '@/services/preferences/common/preference';
 import {
   HostFeature,
+  HostAppUpdateInfo,
   HostAttachmentFileOptions,
   HostFilesystemMkdirOptions,
   HostFilesystemPathOptions,
@@ -85,6 +86,7 @@ export class CapacitorNativeService implements IHostService {
   }
 
   readonly _serviceBrand: undefined;
+  readonly isExtension = false;
   readonly routerType: HostRouterType = 'browser';
   private readonly _onBackButton = new Emitter<void>();
   public readonly onBackButton = this._onBackButton.event;
@@ -188,6 +190,21 @@ export class CapacitorNativeService implements IHostService {
     if (!this.caniuse('deviceAuth')) return false;
     const result = await NativeDeviceAuth.authenticate(options);
     return result.success;
+  }
+
+  async getAppUpdateInfo(): Promise<HostAppUpdateInfo> {
+    if (!this.caniuse('appUpdate') || !this.isNative) {
+      return { debug: false, version: '', canCheckUpdates: false };
+    }
+    const { App } = await import('@capacitor/app');
+    const info = await App.getInfo();
+    const version = info.version.trim();
+    const debug = info.id.endsWith('.debug') || version.endsWith('-debug');
+    return {
+      debug,
+      version,
+      canCheckUpdates: !debug && /^\d+\.\d+\.\d+$/.test(version),
+    };
   }
 
   async pickImageBlob(source: ImagePickSource): Promise<Blob | undefined> {
@@ -574,6 +591,8 @@ function caniuseHostFeature(feature: HostFeature): boolean {
       return nativeMobile;
     case 'deviceAuth':
       return nativeMobile;
+    case 'appUpdate':
+      return platform === 'android';
   }
 }
 

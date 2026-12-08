@@ -5,9 +5,20 @@ import { cx, styles } from '@/mobile/styles/ui';
 import { MembershipSettings } from '@/mobile/test.id';
 import { localize } from '@/nls';
 import type { MembershipStatus } from '@/services/membership/common/membershipService';
+import { parseMembershipSource } from '@/services/membership/common/membershipSource';
 import { INavigationService } from '@/services/navigationService/common/navigationService';
-import { BadgeCheck, Crown, Hourglass, Image, type LucideIcon } from 'lucide-react';
-import React, { type ReactNode } from 'react';
+import { ITrackService } from '@/services/track/common/trackService';
+import {
+  BadgeCheck,
+  Crown,
+  Hourglass,
+  Image,
+  Palette,
+  ShieldCheck,
+  type LucideIcon,
+} from 'lucide-react';
+import React, { useEffect, useRef, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
 import { MembershipFeature } from './feature';
 
 interface MembershipPageViewProps {
@@ -27,17 +38,37 @@ interface MembershipPresentation {
 
 export function MembershipPageView({ account, purchaseActions, status }: MembershipPageViewProps) {
   const navigationService = useService(INavigationService);
+  const trackService = useService(ITrackService);
+  const location = useLocation();
+  const source = parseMembershipSource(location.search);
+  const trackedSourceRef = useRef<string>();
+
+  useEffect(() => {
+    if (trackedSourceRef.current === source) return;
+    trackedSourceRef.current = source;
+    trackService.trackEvent('membership_page_view', { source });
+  }, [source, trackService]);
+
   const presentation = membershipPresentation(status.active);
   const HeroIcon = presentation.icon;
   const features = [
     {
       description: localize(
         'settings.membership.feature.chatBackgroundDesc',
-        'Set a chat background.',
+        'Set a custom chat background for each notebook.',
       ),
       icon: Image,
       testId: MembershipSettings.featureChatBackground,
       title: localize('settings.membership.feature.chatBackground', 'Chat background'),
+    },
+    {
+      description: localize(
+        'settings.membership.feature.messageColorDesc',
+        'Customize bubble colors and gradients for yourself and identities.',
+      ),
+      icon: Palette,
+      testId: MembershipSettings.featureMessageColor,
+      title: localize('settings.membership.feature.messageColor', 'Message color'),
     },
     {
       description: localize(
@@ -47,6 +78,15 @@ export function MembershipPageView({ account, purchaseActions, status }: Members
       icon: Hourglass,
       testId: MembershipSettings.featureTimeMachine,
       title: localize('settings.membership.feature.timeMachine', 'Time machine'),
+    },
+    {
+      description: localize(
+        'settings.membership.feature.authenticationDesc',
+        'Lock the app with biometrics or device passcode.',
+      ),
+      icon: ShieldCheck,
+      testId: MembershipSettings.featureAuthentication,
+      title: localize('settings.membership.feature.authentication', 'Authentication'),
     },
   ];
 
@@ -109,7 +149,10 @@ function membershipPresentation(active: boolean): MembershipPresentation {
     };
   }
   return {
-    description: localize('settings.membership.purchaseDesc', 'One-time, lifetime access.'),
+    description: localize(
+      'settings.membership.purchaseDesc',
+      'One-time purchase, lifetime access. Includes future appearance and local features.',
+    ),
     featureTitle: localize('settings.membership.features', 'Benefits'),
     icon: Crown,
     iconClassName: styles.Membership.HeroIconPurchase,

@@ -6,11 +6,13 @@ import { DiaryCreate } from '@/mobile/test.id';
 import { useService } from '@/hooks/use-service';
 import { IDiaryService } from '@/services/diary/common/diaryService';
 import { INavigationService } from '@/services/navigationService/common/navigationService';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useState } from 'react';
 
 export function DiariesNewPage() {
   const diaryService = useService(IDiaryService);
   const navigationService = useService(INavigationService);
+  const trackService = useService(ITrackService);
   const showSuccessToast = useSuccessToast();
   const [name, setName] = useState('');
   const trimmedName = name.trim();
@@ -29,6 +31,7 @@ export function DiariesNewPage() {
       });
       return;
     }
+    trackService.trackEvent('notebook_create');
     navigationService.navigate({ path: `/diary/${id}`, replace: true });
   };
 

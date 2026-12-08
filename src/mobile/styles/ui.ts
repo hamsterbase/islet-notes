@@ -215,9 +215,12 @@ export const styles = {
     ),
     Actions:
       'relative flex flex-none before:absolute before:left-0 before:right-0 before:top-0 before:h-px before:bg-line',
-    CancelButton: cx('h-16 min-w-0 flex-1 text-ink transition-colors active:bg-soft', font.Button),
+    CancelButton: cx(
+      'h-16 min-w-0 flex-1 text-ink transition-colors active:bg-soft disabled:opacity-40',
+      font.Button,
+    ),
     ConfirmButton: cx(
-      'relative h-16 min-w-0 flex-1 transition-colors active:bg-soft before:absolute before:bottom-0 before:left-0 before:top-0 before:w-px before:bg-line',
+      'relative h-16 min-w-0 flex-1 transition-colors active:bg-soft disabled:opacity-40 before:absolute before:bottom-0 before:left-0 before:top-0 before:w-px before:bg-line',
       font.Button,
     ),
     ConfirmPrimary: 'text-link',
@@ -957,6 +960,20 @@ export const styles = {
       'mt-3 inline-flex min-h-9 items-center gap-1.5 rounded bg-accent px-3 text-onaccent transition active:brightness-90',
       font.ButtonSmall,
     ),
+    PriceCard: 'bg-surface px-5 py-6 text-center',
+    PriceRow: 'flex items-baseline justify-center gap-1.5',
+    PriceAmount: 'text-[32px] font-semibold leading-10 tabular-nums text-ink',
+    PriceCycle: cx('text-muted', font.Desc),
+    PriceDesc: cx('m-0 mt-2 text-muted', font.Desc),
+    GuideCard: 'bg-surface px-4 py-4',
+    GuideTitle: cx('m-0 mb-3 text-muted', font.Desc),
+    GuideSteps: 'flex flex-col gap-3',
+    GuideStep: 'grid grid-cols-[24px_minmax(0,1fr)] items-start gap-2.5',
+    GuideIndex: cx(
+      'grid h-6 w-6 place-items-center rounded-full bg-soft font-medium text-muted',
+      font.Footnote,
+    ),
+    GuideText: cx('m-0 pt-0.5 text-ink', font.SubBody),
   },
   StepDots: {
     Root: 'flex gap-1.5 items-center pr-2',

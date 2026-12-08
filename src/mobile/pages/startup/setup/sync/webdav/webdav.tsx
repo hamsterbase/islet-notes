@@ -14,6 +14,7 @@ import {
   type EditableWebDAVConfig,
 } from '@/base/just-vibes/file-asset-object-store';
 import { IHostService } from '@/services/native/common/hostService';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 
@@ -31,6 +32,7 @@ export function StartupSetupSyncWebdavPage() {
   const showLoadingToast = useLoadingToast();
   const showTopTips = useTopTips();
   const hostService = useService(IHostService);
+  const trackService = useService(ITrackService);
   const [testing, setTesting] = useState(false);
   const initialValues = routeState?.uploadConfig ?? emptyWebDAVConfig();
   const webdavForm = useForm<EditableWebDAVConfig>({
@@ -81,6 +83,11 @@ export function StartupSetupSyncWebdavPage() {
       setTesting(false);
     });
     if (!result.ok) {
+      trackService.trackEvent('sync_connection_test', {
+        provider: 'webdav',
+        setup_mode: mode,
+        result: 'failed',
+      });
       showTopTips({
         message: localize(
           'settings.sync.s3.testFailed',
@@ -91,6 +98,11 @@ export function StartupSetupSyncWebdavPage() {
       });
       return;
     }
+    trackService.trackEvent('sync_connection_test', {
+      provider: 'webdav',
+      setup_mode: mode,
+      result: 'success',
+    });
     const path = mode === 'auto' ? '/startup/setup/key/init' : '/startup/setup/key/restore';
     navigate(path, {
       state: {

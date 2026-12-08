@@ -9,8 +9,10 @@ import { AppLockSettings } from '@/mobile/test.id';
 import { localize } from '@/nls';
 import { IAppLockService } from '@/services/appLock/common/appLockService';
 import { IFileAssetService } from '@/services/fileAsset/common/fileAssetService';
+import { buildMembershipPath } from '@/services/membership/common/membershipSource';
 import { INavigationService } from '@/services/navigationService/common/navigationService';
 import { IHostService } from '@/services/native/common/hostService';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useEffect, useState } from 'react';
 
 export function SettingsAuthenticationPage() {
@@ -18,6 +20,7 @@ export function SettingsAuthenticationPage() {
   const fileAssetService = useService(IFileAssetService);
   const appLockService = useService(IAppLockService);
   const navigationService = useService(INavigationService);
+  const trackService = useService(ITrackService);
   const showDialog = useDialog();
   const showSuccessToast = useSuccessToast();
   useWatchEvent(appLockService.onDidChange);
@@ -67,12 +70,16 @@ export function SettingsAuthenticationPage() {
         cancelLabel: localize('common.cancel', 'Cancel'),
         rootTestId: AppLockSettings.disableDialog,
         confirmTestId: AppLockSettings.disableConfirm,
-        onConfirm: () => void appLockService.disable(),
+        onConfirm: () => {
+          trackService.trackEvent('app_lock_toggle', { enabled: false });
+          void appLockService.disable();
+        },
       });
       return;
     }
     // 先确认有可校验的加密密码（云同步），再确认会员，最后进入密码验证。
     if (!hasRecoveryKey) {
+      trackService.trackEvent('app_lock_blocked_no_sync');
       showDialog({
         title: localize('appLock.title', 'Authentication'),
         message: localize(
@@ -89,6 +96,7 @@ export function SettingsAuthenticationPage() {
     }
     if (membershipStatusPending) return;
     if (!membershipStatus.active) {
+      trackService.trackEvent('paywall_trigger', { source: 'app_lock' });
       showDialog({
         title: localize('appLock.title', 'Authentication'),
         message: localize(
@@ -99,7 +107,7 @@ export function SettingsAuthenticationPage() {
         cancelLabel: localize('common.cancel', 'Cancel'),
         tone: 'primary',
         rootTestId: AppLockSettings.memberOnlyDialog,
-        onConfirm: () => navigationService.navigate({ path: '/settings/membership' }),
+        onConfirm: () => navigationService.navigate({ path: buildMembershipPath('app_lock') }),
       });
       return;
     }
@@ -111,6 +119,7 @@ export function SettingsAuthenticationPage() {
     setVerifying(true);
     const result = await appLockService.enable(recoveryKey).finally(() => setVerifying(false));
     if (result.ok) {
+      trackService.trackEvent('app_lock_toggle', { enabled: true });
       closeEnableForm();
       showSuccessToast({ message: localize('appLock.enabled', 'Authentication is on') });
       return;

@@ -1,3 +1,4 @@
+import { useService } from '@/hooks/use-service';
 import { FormPage } from '@/mobile/components/layout/FormPage';
 import { HeaderLayoutPage } from '@/mobile/components/layout/HeaderLayoutPage';
 import { FormGroup } from '@/mobile/components/WeuiForm';
@@ -12,6 +13,7 @@ import {
   testUploadConnection,
   type EditableS3Config,
 } from '@/base/just-vibes/file-asset-object-store';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 
@@ -26,6 +28,7 @@ export function StartupSetupSyncS3Page() {
   const location = useLocation();
   const routeState = getRouteState(location.state);
   const navigate = useNavigate();
+  const trackService = useService(ITrackService);
   const showLoadingToast = useLoadingToast();
   const showTopTips = useTopTips();
   const [testing, setTesting] = useState(false);
@@ -100,6 +103,11 @@ export function StartupSetupSyncS3Page() {
       setTesting(false);
     });
     if (!result.ok) {
+      trackService.trackEvent('sync_connection_test', {
+        provider: 's3',
+        setup_mode: mode,
+        result: 'failed',
+      });
       showTopTips({
         message: localize(
           'settings.sync.s3.testFailed',
@@ -110,6 +118,11 @@ export function StartupSetupSyncS3Page() {
       });
       return;
     }
+    trackService.trackEvent('sync_connection_test', {
+      provider: 's3',
+      setup_mode: mode,
+      result: 'success',
+    });
     const path = mode === 'auto' ? '/startup/setup/key/init' : '/startup/setup/key/restore';
     navigate(path, {
       state: {

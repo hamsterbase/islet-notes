@@ -12,13 +12,19 @@ import {
   type AppStoreMembershipActionResult,
   type AppStoreProduct,
 } from '@/services/membership/common/membershipService';
+import { parseMembershipSource } from '@/services/membership/common/membershipSource';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { mutate } from 'swr';
 import { MembershipAccount } from './account';
 import { MembershipPageView } from './view';
 
 export function IosSettingsMembershipPage() {
   const membershipService = useService(IMembershipService);
+  const trackService = useService(ITrackService);
+  const location = useLocation();
+  const source = parseMembershipSource(location.search);
   const showLoadingToast = useLoadingToast();
   const showSuccessToast = useSuccessToast();
   const showTopTips = useTopTips();
@@ -63,14 +69,31 @@ export function IosSettingsMembershipPage() {
     execute: () => Promise<AppStoreMembershipActionResult>,
   ) => {
     if (appStoreBusy) return;
+    trackService.trackEvent('purchase_start', {
+      channel: 'app_store',
+      operation: action,
+      source,
+    });
     const loadingToast = showLoadingToast({ message: appStoreLoadingMessage(action) });
     setAppStoreBusy(action);
     try {
       const result = await execute();
       switch (result.status) {
         case 'cancelled':
+          trackService.trackEvent('purchase_fail', {
+            channel: 'app_store',
+            operation: action,
+            source,
+            reason: 'cancelled',
+          });
           return;
         case 'pending':
+          trackService.trackEvent('purchase_fail', {
+            channel: 'app_store',
+            operation: action,
+            source,
+            reason: 'pending',
+          });
           showTopTips({
             message: localize(
               'settings.membership.appStore.pending',
@@ -79,6 +102,12 @@ export function IosSettingsMembershipPage() {
           });
           return;
         case 'not-found':
+          trackService.trackEvent('purchase_fail', {
+            channel: 'app_store',
+            operation: action,
+            source,
+            reason: 'not_found',
+          });
           showTopTips({
             message: localize(
               'settings.membership.appStore.restoreNotFound',
@@ -88,11 +117,24 @@ export function IosSettingsMembershipPage() {
           return;
         case 'activated':
           await mutate(MEMBERSHIP_STATUS_SWR_KEY, result.membership, { revalidate: false });
+          trackService.trackEvent('purchase_success', {
+            channel: 'app_store',
+            operation: action,
+            source,
+          });
           showSuccessToast({
             message: localize('settings.membership.activated', 'Membership activated'),
           });
       }
     } catch (error) {
+      const code = readErrorCode(error);
+      trackService.trackEvent('purchase_fail', {
+        channel: 'app_store',
+        operation: action,
+        source,
+        reason: isNetworkLikeError(error) ? 'network' : 'unknown',
+        ...(code ? { error_code: code } : {}),
+      });
       showTopTips({ message: appStoreErrorMessage(error) });
     } finally {
       setAppStoreBusy(undefined);
@@ -165,11 +207,22 @@ function appStorePurchaseLabel(product: AppStoreProduct | undefined, loading: bo
     : localize('settings.membership.appStore.reloadProduct', 'Reload App Store product');
 }
 
+function readErrorCode(error: unknown): string | undefined {
+  if (error && typeof error === 'object' && 'code' in error) {
+    const code = (error as { code?: unknown }).code;
+    return typeof code === 'string' || typeof code === 'number' ? String(code) : undefined;
+  }
+  return undefined;
+}
+
+function isNetworkLikeError(error: unknown): boolean {
+  if (error instanceof TypeError) return true;
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  return message.includes('network') || message.includes('fetch') || message.includes('timeout');
+}
+
 function appStoreErrorMessage(error: unknown): string {
-  const code =
-    error && typeof error === 'object' && 'code' in error
-      ? String((error as { code?: unknown }).code)
-      : undefined;
+  const code = readErrorCode(error);
   if (code === 'PAYMENTS_NOT_ALLOWED') {
     return localize(
       'settings.membership.appStore.error.notAllowed',

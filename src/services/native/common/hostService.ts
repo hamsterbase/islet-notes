@@ -10,6 +10,8 @@ export type HostPlatform = 'ios' | 'android' | 'web';
 export interface IHostService {
   readonly _serviceBrand: undefined;
   readonly isNative: boolean;
+  /** 当前是否运行在浏览器扩展宿主环境。 */
+  readonly isExtension: boolean;
   /** 当前运行平台：原生端为 ios/android，其余（浏览器、扩展）统一为 web。 */
   readonly platform: HostPlatform;
   readonly onBackButton: Event<void>;
@@ -32,6 +34,8 @@ export interface IHostService {
   canUseDeviceAuth(): Promise<boolean>;
   /** 调起系统身份验证（指纹/面容/设备密码）。验证通过返回 true，取消或失败返回 false。 */
   requestDeviceAuth(options: HostDeviceAuthOptions): Promise<boolean>;
+  /** 读取 Android 软件更新运行信息；不支持该能力的平台返回不可更新的默认状态。 */
+  getAppUpdateInfo(): Promise<HostAppUpdateInfo>;
   /** 返回已通过图片类型和大小校验的 Blob，用户取消时返回 undefined。 */
   pickImageBlob(source: ImagePickSource): Promise<Blob | undefined>;
 
@@ -132,7 +136,14 @@ export type HostFeature =
   | 'attachmentFileCache'
   | 'videoUpload'
   | 'videoTranscode'
-  | 'deviceAuth';
+  | 'deviceAuth'
+  | 'appUpdate';
+
+export interface HostAppUpdateInfo {
+  readonly debug: boolean;
+  readonly version: string;
+  readonly canCheckUpdates: boolean;
+}
 
 export interface HostDeviceAuthOptions {
   /** 系统验证弹窗标题。 */

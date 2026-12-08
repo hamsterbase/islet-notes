@@ -9,6 +9,7 @@ import { useSuccessToast } from '@/mobile/overlay/successToast/useSuccessToast';
 import { DiaryExport } from '@/mobile/test.id';
 import { localize } from '@/nls';
 import { IHostService } from '@/services/native/common/hostService';
+import { ITrackService } from '@/services/track/common/trackService';
 import React, { useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 
@@ -16,6 +17,7 @@ export function DiaryChatExportPage() {
   const { notebookId } = useParams();
   const model = useDiaryModel();
   const hostService = useService(IHostService);
+  const trackService = useService(ITrackService);
   const showLoadingToast = useLoadingToast();
   const showSuccessToast = useSuccessToast();
   const [exporting, setExporting] = useState(false);
@@ -26,6 +28,7 @@ export function DiaryChatExportPage() {
   const exportAllText = async () => {
     const result = buildNotebookTextExport(model, notebookId);
     if (!result || result.entryCount === 0) {
+      trackService.trackEvent('diary_export_text', { result: 'empty' });
       showSuccessToast({
         message: localize('diary.export.empty', 'No text to export'),
         icon: 'none',
@@ -44,11 +47,13 @@ export function DiaryChatExportPage() {
         text: result.text,
         mimeType: 'text/plain;charset=utf-8',
       });
+      trackService.trackEvent('diary_export_text', { result: 'success' });
       showSuccessToast({
         message: localize('diary.export.done', 'Export ready'),
         testId: DiaryExport.successToast,
       });
     } catch {
+      trackService.trackEvent('diary_export_text', { result: 'failed' });
       showSuccessToast({
         message: localize('diary.export.failed', 'Could not export text'),
         icon: 'none',

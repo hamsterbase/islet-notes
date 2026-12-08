@@ -30,6 +30,7 @@ interface ChromePermissions {
 }
 
 export class ExtensionHostService extends BrowserHostService {
+  override readonly isExtension = true;
   override readonly routerType: HostRouterType = 'hash';
 
   static isExtension(): boolean {

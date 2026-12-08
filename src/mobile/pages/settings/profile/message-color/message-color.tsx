@@ -6,13 +6,16 @@ import { useMembershipStatus } from '@/mobile/hooks/useMembershipStatus';
 import { MessageColorUI } from '@/mobile/test.id';
 import { localize } from '@/nls';
 import { IDiaryService } from '@/services/diary/common/diaryService';
+import { buildMembershipPath } from '@/services/membership/common/membershipSource';
 import { INavigationService } from '@/services/navigationService/common/navigationService';
+import { ITrackService } from '@/services/track/common/trackService';
 import React from 'react';
 
 export function ProfileMessageColorPage() {
   const model = useDiaryModel();
   const diaryService = useService(IDiaryService);
   const navigationService = useService(INavigationService);
+  const trackService = useService(ITrackService);
   const { status: membershipStatus, isLoading: membershipLoading } = useMembershipStatus();
 
   return (
@@ -25,8 +28,17 @@ export function ProfileMessageColorPage() {
         value={model.profile.messageColor}
         vipEnabled={membershipStatus.active}
         vipLoading={membershipLoading}
-        onVipRequired={() => navigationService.navigate({ path: '/settings/membership/purchase' })}
-        onChange={(style) => diaryService.updateProfileMessageColor(style)}
+        onVipRequired={() => {
+          trackService.trackEvent('paywall_trigger', { source: 'message_color' });
+          navigationService.navigate({ path: buildMembershipPath('message_color') });
+        }}
+        onChange={(style) => {
+          trackService.trackEvent('message_color_update', {
+            target: 'profile',
+            action: style ? 'set' : 'clear',
+          });
+          diaryService.updateProfileMessageColor(style);
+        }}
       />
     </HeaderPage>
   );
