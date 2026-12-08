@@ -43,6 +43,8 @@ export interface CreateImageAttachmentUploadTaskOptions {
   };
   identityId?: string;
   displayAt?: number;
+  /** 系统相册记录的拍摄时间(毫秒)。 */
+  capturedAt?: number;
 }
 
 export interface CreateAudioAttachmentUploadTaskOptions {
@@ -72,6 +74,8 @@ export interface CreateVideoAttachmentUploadTaskOptions {
   previewThumbnail?: string;
   identityId?: string;
   displayAt?: number;
+  /** 系统相册记录的拍摄时间(毫秒)。 */
+  capturedAt?: number;
 }
 
 export interface FileUrlOptions {

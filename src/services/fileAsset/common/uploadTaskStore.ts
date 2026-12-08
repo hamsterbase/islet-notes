@@ -30,6 +30,8 @@ interface AttachmentUploadTaskRecordBase {
   identityId?: string;
   /** 发送该附件消息时时光机选中的时间，落库为 entry.displayAt。 */
   displayAt?: number;
+  /** 系统相册记录的拍摄时间(毫秒)，落库为 attachment.capturedAt。 */
+  capturedAt?: number;
   livePhoto?: LivePhotoAttachmentRecord;
   status: AttachmentUploadStatus;
   queueSeq: number;

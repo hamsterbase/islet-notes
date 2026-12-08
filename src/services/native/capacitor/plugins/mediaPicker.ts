@@ -12,6 +12,8 @@ export type NativeMediaPickerPickItem =
       kind: 'image';
       photoPath: string;
       mimeType?: string;
+      /** 系统相册记录的拍摄时间(毫秒)，Android 的 DATE_TAKEN；取不到时缺省。 */
+      dateTaken?: number;
       livePhoto?: {
         stillPath: string;
         stillMimeType?: string;
@@ -22,6 +24,8 @@ export type NativeMediaPickerPickItem =
   | {
       kind: 'video';
       uri: string;
+      /** 系统相册记录的拍摄时间(毫秒)，Android 的 DATE_TAKEN；取不到时缺省。 */
+      dateTaken?: number;
     };
 
 /** Android 返回 items 数组；iOS 仍返回单个对象，读取时统一走 normalize。 */

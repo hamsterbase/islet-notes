@@ -525,9 +525,10 @@ export class CapacitorNativeService implements IHostService {
     cacheScope: string | undefined,
   ): Promise<HostGalleryPick> {
     if (result.kind === 'video') {
+      const video = await toHostVideoPick({ uri: result.uri } as MediaResult, cacheScope);
       return {
         kind: 'video',
-        video: await toHostVideoPick({ uri: result.uri } as MediaResult, cacheScope),
+        video: { ...video, capturedAt: normalizeCapturedAt(result.dateTaken) },
       };
     }
     const blob = fillMissingBlobType(
@@ -549,8 +550,12 @@ export class CapacitorNativeService implements IHostService {
           videoMimeType: result.livePhoto.videoMimeType || 'video/quicktime',
         }
       : undefined;
-    return { kind: 'image', blob, livePhoto };
+    return { kind: 'image', blob, livePhoto, capturedAt: normalizeCapturedAt(result.dateTaken) };
   }
+}
+
+function normalizeCapturedAt(value: number | undefined): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 function caniuseHostFeature(feature: HostFeature): boolean {

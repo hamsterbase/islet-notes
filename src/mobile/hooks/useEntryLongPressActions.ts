@@ -1,4 +1,6 @@
 import { useTriggerEntryHighlight } from '@/base/just-vibes/entry-highlight';
+import { extractCaptureDate } from '@/base/just-vibes/media-capture-date';
+import type { AttachmentRecord } from '@/core/diary/type';
 import {
   getActiveIdentities,
   getAttachmentById,
@@ -22,9 +24,19 @@ import { DiaryChat } from '@/mobile/test.id';
 import { localize } from '@/nls';
 import { IDiaryService } from '@/services/diary/common/diaryService';
 import { IdentityConfigPreference } from '@/services/diary/common/identityConfig';
+import { IFileAssetService } from '@/services/fileAsset/common/fileAssetService';
 import { IHostService } from '@/services/native/common/hostService';
 import { useReplyDraft } from '@/mobile/components/pages/diary-chat/chat/replyDraftContext';
-import { CircleUserRound, Clock3, Copy, Edit3, MoveRight, Quote, Trash2 } from 'lucide-react';
+import {
+  Aperture,
+  CircleUserRound,
+  Clock3,
+  Copy,
+  Edit3,
+  MoveRight,
+  Quote,
+  Trash2,
+} from 'lucide-react';
 import { useRef } from 'react';
 
 /** 身份选择器里“恢复为本人”选项的哨兵 id,不会与 nanoid 生成的身份 id 冲突。 */
@@ -58,6 +70,7 @@ export function useEntryLongPressActions<T extends HTMLElement>(
   { text, enabled = true, editText, extraActions }: EntryLongPressOptions = {},
 ) {
   const diaryService = useService(IDiaryService);
+  const fileAssetService = useService(IFileAssetService);
   const hostService = useService(IHostService);
   const showDialog = useDialog();
   const showSuccessToast = useSuccessToast();
@@ -150,15 +163,15 @@ export function useEntryLongPressActions<T extends HTMLElement>(
     });
   };
 
-  const openTimePicker = () => {
+  const openDisplayAtPicker = (title: string, initialValue: Date) => {
     const entry = diaryService.modelState.entryMap.get(entryId);
     if (!entry || entry.deletedAt) return;
     const currentDisplayAt = getEntryDisplayTime(entry);
     const maxDisplayAt = new Date();
     maxDisplayAt.setSeconds(59, 999);
     showDateTimePicker({
-      title: localize('diary.editTime.title', 'Edit time'),
-      value: new Date(currentDisplayAt),
+      title,
+      value: initialValue,
       max: maxDisplayAt,
       rootTestId: DiaryChat.editTimeDialog,
       confirmTestId: DiaryChat.editTimeSave,
@@ -172,6 +185,52 @@ export function useEntryLongPressActions<T extends HTMLElement>(
         }
       },
     });
+  };
+
+  const openTimePicker = () => {
+    const entry = diaryService.modelState.entryMap.get(entryId);
+    if (!entry || entry.deletedAt) return;
+    openDisplayAtPicker(
+      localize('diary.editTime.title', 'Edit time'),
+      new Date(getEntryDisplayTime(entry)),
+    );
+  };
+
+  // 识别拍摄时间:优先相册元数据 capturedAt,缺失时解析原文件(JPEG EXIF / MP4 mvhd)。
+  // 识别结果只用来预填时间选择器,仍由用户确认后才落库。
+  const openCaptureTimePicker = async () => {
+    const model = diaryService.modelState;
+    const entry = model.entryMap.get(entryId);
+    if (!entry || entry.deletedAt) return;
+    const attachment = entry.attachmentId
+      ? getAttachmentById(model, entry.attachmentId)
+      : undefined;
+    if (!attachment || (attachment.type !== 'image' && attachment.type !== 'video')) return;
+    const capturedAt = attachment.capturedAt ?? (await readCaptureTimeFromFile(attachment));
+    if (capturedAt === undefined) {
+      showSuccessToast({
+        message: localize('diary.captureTime.notFound', 'No capture time found'),
+      });
+      return;
+    }
+    openDisplayAtPicker(
+      localize('diary.captureTime.title', 'Capture time'),
+      new Date(Math.min(capturedAt, Date.now())),
+    );
+  };
+
+  const readCaptureTimeFromFile = async (
+    attachment: AttachmentRecord,
+  ): Promise<number | undefined> => {
+    if (!attachment.s3Key) return undefined;
+    try {
+      const blob = await fileAssetService.getFileBlob(attachment.s3Key);
+      if (!blob) return undefined;
+      const date = await extractCaptureDate(blob);
+      return date?.getTime();
+    } catch {
+      return undefined;
+    }
   };
 
   const openIdentitySwitcher = () => {
@@ -260,6 +319,18 @@ export function useEntryLongPressActions<T extends HTMLElement>(
         label: localize('diary.editTime.action', 'Time'),
         icon: Clock3,
         run: openTimePicker,
+      });
+    }
+    // 仅图片/视频附件消息提供“拍摄时间”:识别原文件或相册元数据里的拍摄时间并预填时间选择器。
+    const entryAttachment = entry?.attachmentId
+      ? getAttachmentById(model, entry.attachmentId)
+      : undefined;
+    if (entryAttachment?.type === 'image' || entryAttachment?.type === 'video') {
+      actions.push({
+        id: 'capture-time',
+        label: localize('diary.captureTime.action', 'Capture time'),
+        icon: Aperture,
+        run: openCaptureTimePicker,
       });
     }
     if (movable) {

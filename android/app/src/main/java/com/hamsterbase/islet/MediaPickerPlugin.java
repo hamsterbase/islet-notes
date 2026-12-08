@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
@@ -108,9 +109,11 @@ public class MediaPickerPlugin extends Plugin {
     private JSObject buildPickedItem(Uri uri) throws Exception {
         String mimeType = getContext().getContentResolver().getType(uri);
         JSObject item = new JSObject();
+        Long dateTaken = readDateTakenMs(uri);
         if (mimeType != null && mimeType.startsWith("video/")) {
             item.put("kind", "video");
             item.put("uri", uri.toString());
+            if (dateTaken != null) item.put("dateTaken", dateTaken.longValue());
             return item;
         }
 
@@ -122,7 +125,31 @@ public class MediaPickerPlugin extends Plugin {
         item.put("kind", "image");
         item.put("photoPath", output.getAbsolutePath());
         item.put("mimeType", mimeType != null ? mimeType : "image/jpeg");
+        if (dateTaken != null) item.put("dateTaken", dateTaken.longValue());
         return item;
+    }
+
+    /**
+     * 读取系统相册记录的拍摄时间(毫秒)。photo picker(API 33+)与 MediaStore 的列名不同,
+     * 逐个尝试;SAF 文档等不支持该列的 uri 查询会失败,一律吞掉异常返回 null。
+     */
+    private Long readDateTakenMs(Uri uri) {
+        String[] columns = new String[] {
+            MediaStore.PickerMediaColumns.DATE_TAKEN,
+            MediaStore.MediaColumns.DATE_TAKEN,
+        };
+        for (String column : columns) {
+            try (Cursor cursor = getContext().getContentResolver()
+                .query(uri, new String[] { column }, null, null, null)) {
+                if (cursor == null || !cursor.moveToFirst()) continue;
+                int index = cursor.getColumnIndex(column);
+                if (index < 0 || cursor.isNull(index)) continue;
+                long value = cursor.getLong(index);
+                if (value > 0) return value;
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
     }
 
     private int normalizeLimit(Integer limit) {

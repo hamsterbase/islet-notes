@@ -97,6 +97,8 @@ export interface AttachmentRecordBase {
   size: number;
   s3Key?: string;
   thumbS3Key?: string;
+  /** 系统相册记录的拍摄时间(毫秒);仅图片/视频可能有,缺失时可从原文件元数据解析。 */
+  capturedAt?: number;
   createdAt: number;
   deletedAt?: number;
 }

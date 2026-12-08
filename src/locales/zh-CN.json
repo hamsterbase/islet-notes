@@ -212,6 +212,18 @@
     "content": "拍照",
     "defaultMessage": "Camera"
   },
+  "diary.captureTime.action": {
+    "defaultMessage": "Capture time",
+    "content": "拍摄时间"
+  },
+  "diary.captureTime.notFound": {
+    "defaultMessage": "No capture time found",
+    "content": "未识别到拍摄时间"
+  },
+  "diary.captureTime.title": {
+    "defaultMessage": "Capture time",
+    "content": "拍摄时间"
+  },
   "diary.chat.empty": {
     "content": "还没有日记",
     "defaultMessage": "No entries yet"

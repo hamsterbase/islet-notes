@@ -212,6 +212,18 @@
     "defaultMessage": "Camera",
     "content": "Camera"
   },
+  "diary.captureTime.action": {
+    "defaultMessage": "Capture time",
+    "content": "Capture time"
+  },
+  "diary.captureTime.notFound": {
+    "defaultMessage": "No capture time found",
+    "content": "No capture time found"
+  },
+  "diary.captureTime.title": {
+    "defaultMessage": "Capture time",
+    "content": "Capture time"
+  },
   "diary.chat.empty": {
     "defaultMessage": "No entries yet",
     "content": "No entries yet"

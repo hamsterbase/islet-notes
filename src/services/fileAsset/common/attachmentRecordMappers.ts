@@ -57,6 +57,7 @@ export function imageAttachmentTaskToAttachment(
     width: task.width,
     height: task.height,
     livePhoto: task.livePhoto,
+    capturedAt: task.capturedAt,
     createdAt: task.createdAt,
   };
 }
@@ -90,6 +91,7 @@ export function videoAttachmentTaskToAttachment(
     width: task.width,
     height: task.height,
     duration: task.duration ?? 0,
+    capturedAt: task.capturedAt,
     createdAt: task.createdAt,
   };
 }

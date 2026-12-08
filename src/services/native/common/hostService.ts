@@ -158,10 +158,12 @@ export interface HostVideoPick {
   height: number;
   /** 原片时长，单位毫秒，未知时为 0。 */
   durationMs: number;
+  /** 系统相册记录的拍摄时间(毫秒)，取不到时缺省。 */
+  capturedAt?: number;
 }
 
 export type HostGalleryPick =
-  | { kind: 'image'; blob: Blob; livePhoto?: HostLivePhotoPick }
+  | { kind: 'image'; blob: Blob; livePhoto?: HostLivePhotoPick; capturedAt?: number }
   | { kind: 'video'; video: HostVideoPick };
 
 /** iOS 自研 picker 返回的 Live Photo 原始素材。 */

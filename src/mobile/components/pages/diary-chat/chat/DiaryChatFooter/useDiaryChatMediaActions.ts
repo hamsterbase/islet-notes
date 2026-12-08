@@ -37,6 +37,7 @@ export function useDiaryChatMediaActions({
     livePhotoOriginal?: Parameters<
       typeof fileAssetService.uploadImageAttachment
     >[0]['livePhotoOriginal'],
+    capturedAt?: number,
   ) => {
     await fileAssetService.uploadImageAttachment({
       notebookId,
@@ -44,6 +45,7 @@ export function useDiaryChatMediaActions({
       livePhotoOriginal,
       identityId,
       displayAt,
+      capturedAt,
     });
   };
 
@@ -77,7 +79,7 @@ export function useDiaryChatMediaActions({
       const videos: HostVideoPick[] = [];
       for (const media of picks) {
         if (media.kind === 'image') {
-          await uploadImage(media.blob, media.livePhoto);
+          await uploadImage(media.blob, media.livePhoto, media.capturedAt);
         } else {
           videos.push(media.video);
         }
@@ -150,6 +152,7 @@ export function useDiaryChatMediaActions({
         height,
         durationMs: video.durationMs,
         previewThumbnail: video.thumbnail,
+        capturedAt: video.capturedAt,
       });
     } catch (event) {
       await hostService
