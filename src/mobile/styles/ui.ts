@@ -266,13 +266,13 @@ export const styles = {
       font.Body,
     ),
     Wheels:
-      'relative flex h-[242px] overflow-hidden px-2 pb-4 pt-2 before:absolute before:left-3 before:right-3 before:top-[94px] before:z-0 before:h-11 before:rounded-lg before:bg-soft before:content-[""] after:pointer-events-none after:absolute after:inset-x-2 after:bottom-4 after:top-2 after:z-20 after:bg-[linear-gradient(#fff_0%,rgba(255,255,255,0)_34%,rgba(255,255,255,0)_66%,#fff_100%)] after:content-[""]',
+      'relative flex h-[244px] overflow-hidden px-2 pb-4 pt-2 before:absolute before:left-3 before:right-3 before:top-[96px] before:z-0 before:h-11 before:rounded-lg before:bg-soft before:content-[""] after:pointer-events-none after:absolute after:inset-x-2 after:bottom-4 after:top-2 after:z-20 after:bg-[linear-gradient(#fff_0%,rgba(255,255,255,0)_34%,rgba(255,255,255,0)_66%,#fff_100%)] after:content-[""]',
     Wheel:
-      'relative z-10 h-full flex-1 overflow-y-scroll overflow-x-hidden [perspective:900px] [scroll-snap-type:y_mandatory] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+      'relative z-10 h-full flex-1 overflow-y-scroll overflow-x-hidden [perspective:900px] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
     WheelList: '[transform-style:preserve-3d]',
     WheelItem:
-      'h-11 whitespace-nowrap text-center text-[19px] leading-[44px] text-ink [scroll-snap-align:center] [transform-origin:center_center] [will-change:transform,opacity]',
-    WheelSpacer: 'h-11 [scroll-snap-align:none]',
+      'h-11 whitespace-nowrap text-center text-[19px] leading-[44px] text-ink [transform-origin:center_center] [will-change:transform,opacity]',
+    WheelSpacer: 'h-11',
   },
   NotebookPicker: {
     Root: 'fixed inset-0 flex items-end bg-black/40',

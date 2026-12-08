@@ -83,6 +83,7 @@ export function DateTimePicker() {
 
   const handleSettle = useCallback((type: WheelType, value: number) => {
     setParts((current) => {
+      if (current[type] === value) return current;
       const next = { ...current, [type]: value };
       if (type === 'year' || type === 'month') {
         next.day = Math.min(next.day, daysInMonth(next.year, next.month));
